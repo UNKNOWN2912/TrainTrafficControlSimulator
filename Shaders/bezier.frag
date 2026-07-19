@@ -43,6 +43,7 @@ struct Light
 layout(location = 0) in InputData
 {
     vec2 uv;
+    vec4 color;
 }
 Input;
 
@@ -50,7 +51,7 @@ void main()
 {
     vec2 uv = Input.uv;
 
-    vec3 color = vec3(1, 1, 1);
+    vec3 color = vec3(Input.color);
 
     outputColor = vec4(color, 1);
 }
