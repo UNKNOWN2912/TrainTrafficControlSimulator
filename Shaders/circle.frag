@@ -14,11 +14,9 @@ Input;
 void main()
 {
     vec2 uv = Input.uv;
-    vec3 color = Input.color.rgb;
-    outputColor = vec4(color, 1);
+    outputColor = vec4(Input.color);
+    float d = distance(uv, vec2(0.5));
 
-    if (distance(uv, vec2(0.5)) > 0.5)
-    {
+    if (d > 0.5)
         discard;
-    }
 }

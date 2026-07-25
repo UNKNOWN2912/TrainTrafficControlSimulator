@@ -1,4 +1,5 @@
 #include "Grid.hpp"
+#include "Core/Macro.hpp"
 void Grid2D::SetCellSize(const glm::vec2 &size)
 {
     mCellSize = size;
@@ -19,13 +20,13 @@ glm::vec2 Grid2D::GetClosestPosition(const glm::vec2 &position) const
 
 void Grid2D::GetVisibleCellPositions(const Camera &camera, std::vector<glm::vec2> &positions) const
 {
+    CHROME_TRACE_FUNCTION();
+
     positions.clear();
     glm::vec2 cornerVertices[] =
         {
             {-1, -1},
             {1, 1},
-            {1, -1},
-            {-1, -1},
         };
 
     for (glm::vec2 &vertex : cornerVertices)

@@ -4,6 +4,8 @@ include_directories("imgui/")
 file(GLOB sources 
     "*.cpp",
     )
+
+add_subdirectory(Vendor/freetype)
     
 
 add_executable(TrainTrafficControl ${sources}) 
