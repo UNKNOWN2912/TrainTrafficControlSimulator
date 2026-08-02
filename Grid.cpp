@@ -1,5 +1,6 @@
 #include "Grid.hpp"
 #include "Core/Macro.hpp"
+
 void Grid2D::SetCellSize(const glm::vec2 &size)
 {
     mCellSize = size;

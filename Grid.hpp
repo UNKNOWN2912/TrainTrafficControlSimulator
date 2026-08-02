@@ -1,4 +1,6 @@
 #pragma once
+#define GLM_FORCE_DEPTH_ZERO_TO_ONE
+
 #include "Renderer/Camera.hpp"
 #include <glm/glm.hpp>
 

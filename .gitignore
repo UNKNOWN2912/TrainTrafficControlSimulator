@@ -1,0 +1,6 @@
+TrainTrafficControl
+compile_commands.json
+profile.json
+Shaders/*.spv
+Build/
+.vscode

@@ -1,31 +1,41 @@
 #version 450
 
-layout(location = 0) in vec3 aPos;
+layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec2 aUv;
-layout(location = 2) in vec3 aNormal;
-layout(location = 3) in vec3 aTangent;
-layout(location = 4) in vec3 aBitangent;
 
-layout(location = 5) in mat4 modelMatrices;
-layout(location = 9) in vec4 aColor;
+layout(location = 2) in mat4 aInstanceModel;
+layout(location = 6) in vec4 aInstanceForgroundColor;
+layout(location = 7) in vec4 aInstanceBackgroundColor;
+layout(location = 8) in uint aStartIndex;
+layout(location = 9) in uint aCount;
 
-layout(location = 0) out OutputData
-{
-    vec2 uv;
-    vec4 color;
-}
-Output;
-
-layout(set = 1, binding = 0) uniform UniformData
+layout(set = 0, binding = 0) uniform UniformData
 {
     mat4 view;
     mat4 projection;
 }
 uniformData;
 
+layout(location = 0) out OutputData
+{
+    vec2 uv;
+    vec4 forgroundColor;
+    vec4 backgroundColor;
+    flat uint startIndex;
+    flat uint count;
+}
+outdata;
+
 void main()
 {
-    Output.uv = aUv;
-    Output.color = aColor;
-    gl_Position = uniformData.projection * uniformData.view * modelMatrices * vec4(aPos, 1.0);
+    vec3 currentPos = vec3(aInstanceModel * vec4(aPosition, 1.0));
+    outdata.uv = aUv;
+    outdata.forgroundColor = aInstanceForgroundColor;
+    outdata.backgroundColor = aInstanceBackgroundColor;
+    outdata.startIndex = aStartIndex;
+    outdata.count = aCount;
+
+    mat4 inv = inverse(aInstanceModel);
+
+    gl_Position = uniformData.projection * uniformData.view * aInstanceModel * vec4(aPosition, 1.0);
 }

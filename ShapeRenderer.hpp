@@ -19,8 +19,8 @@ struct Circle2D
 struct Quad2D
 {
     float rotate = 0.f;
-    glm::vec2 position;
-    glm::vec2 size;
+    glm::vec2 position = {0, 0};
+    glm::vec2 size = {1, 1};
     glm::vec4 color = {1, 1, 1, 1};
 };
 
@@ -71,7 +71,7 @@ private:
     struct QuadInstanceData
     {
         glm::mat4 model = glm::mat4(1.f);
-        glm::vec4 color = glm::vec4(0);
+        glm::vec4 color = glm::vec4(1);
     };
     ShaderID mQuadShader = (ShaderID)UINT64_MAX;
     GraphicsPipeline mQuadPipeline;

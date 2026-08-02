@@ -1,29 +1,28 @@
 #pragma once
-#include "EntityComponentSystem/EntityComponentSystem.hpp"
-#include "Input/Keyboard.hpp"
-#include "Input/Mouse.hpp"
-#include <glm/glm.hpp>
+#include <Engine.hpp>
 
-struct Script
+#define NON_COPYABLE_SCRIPT(ScriptClass)                  \
+    ScriptClass() = delete;                               \
+    ScriptClass &operator=(const ScriptClass &) = delete; \
+    ScriptClass &operator=(ScriptClass &&) = delete;      \
+    ScriptClass(const ScriptClass &) = delete;            \
+    ScriptClass(const ScriptClass &&) = delete;           \
+    ~ScriptClass() = default;
+
+class Script
 {
 public:
     virtual void OnStart()
     {
     }
-
     virtual void OnUpdate()
     {
     }
-
     virtual void OnEnd()
     {
     }
 
-    virtual void OnKeyPress(Key key)
-    {
-    }
-
-    virtual void OnKeyRelease(Key key)
+    virtual void OnMouseMove(const glm::vec2 &position, const glm::vec2 &offset)
     {
     }
 
@@ -35,27 +34,19 @@ public:
     {
     }
 
-    virtual void OnMouseMove(const glm::vec2 &position, const glm::vec2 &offset)
+    Entity mEntity;
+
+protected:
+    template <typename T, typename... Args>
+    T &AddComponent(Args... args)
     {
+        return mEntity.AddComponent<T>(args...);
     }
 
-    virtual void OnScroll()
+    template <typename T>
+    T &GetComponent()
     {
-    }
-
-    void SetEntity(Entity entity)
-    {
-        mEntity = entity;
-    }
-
-    Entity GetEntity()
-    {
-        return mEntity;
-    }
-
-    const Scene &GetScene() const
-    {
-        return mEntity.GetParentScene();
+        return mEntity.GetComponent<T>();
     }
 
     Scene &GetScene()
@@ -63,24 +54,28 @@ public:
         return mEntity.GetParentScene();
     }
 
-    template <typename T, typename... Args>
-    T &AddComponent(Args... args)
+    Window &GetWindow() const
     {
-        return mEntity.AddComponent<T>(args...);
+        return Application::GetInstance()->GetWindow();
     }
 
-    template <typename T, typename... Args>
-    T &GetComponent(Args... args)
+    Camera &GetActiveCamera()
     {
-        return mEntity.GetComponent<T>(args...);
+        return Renderer::GetCamera();
     }
 
-    template <typename T, typename... Args>
-    const T &GetComponent(Args... args) const
+    void HideCursor()
     {
-        return mEntity.GetComponent<T>(args...);
+        Application::GetInstance()->HideCursor();
     }
 
-private:
-    Entity mEntity;
+    void ShowCursor()
+    {
+        Application::GetInstance()->ShowCursor();
+    }
+};
+
+struct ScriptComponent
+{
+    Script *script;
 };

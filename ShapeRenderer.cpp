@@ -69,11 +69,11 @@ void ShapeRenderer::Flush()
         renderCommand.descriptors[0] = &TextureManager::GetDescriptor();
         renderCommand.descriptors[1] = &Renderer::GetBufferDescriptor();
         renderCommand.pipeline = &mLinePipeline;
-        renderCommand.indexCount = mQuadMesh.GetIndexBuffer().size / sizeof(uint32_t);
+        renderCommand.indexCount = mQuadMesh.GetIndexBuffer().capacity / sizeof(uint32_t);
 
         renderCommand.pipelineSettings.cullMode = CullMode::None;
-        renderCommand.pipelineSettings.enableDepthTest = true;
-        renderCommand.pipelineSettings.enableDepthWrite = true;
+        renderCommand.pipelineSettings.enableDepthTest = false;
+        renderCommand.pipelineSettings.enableDepthWrite = false;
 
         renderCommand.instanceBuffer = &mLineInstanceBuffer;
         renderCommand.instanceCount = mLineInstanceData.size();
@@ -93,11 +93,11 @@ void ShapeRenderer::Flush()
         renderCommand.descriptors[0] = &TextureManager::GetDescriptor();
         renderCommand.descriptors[1] = &Renderer::GetBufferDescriptor();
         renderCommand.pipeline = &mCirclePipeline;
-        renderCommand.indexCount = mQuadMesh.GetIndexBuffer().size / sizeof(uint32_t);
+        renderCommand.indexCount = mQuadMesh.GetIndexBuffer().capacity / sizeof(uint32_t);
 
         renderCommand.pipelineSettings.cullMode = CullMode::None;
-        renderCommand.pipelineSettings.enableDepthTest = true;
-        renderCommand.pipelineSettings.enableDepthWrite = true;
+        renderCommand.pipelineSettings.enableDepthTest = false;
+        renderCommand.pipelineSettings.enableDepthWrite = false;
 
         renderCommand.instanceBuffer = &mCircleInstanceBuffer;
         renderCommand.instanceCount = mCircleInstanceData.size();
@@ -106,11 +106,36 @@ void ShapeRenderer::Flush()
 
         mCircleInstanceData.clear();
     }
+
+    if (mQuadInstanceData.size() != 0)
+    {
+        mQuadInstanceBuffer.SetData(mQuadInstanceData.data(), mQuadInstanceData.size() * sizeof(QuadInstanceData));
+
+        RenderCommand renderCommand = {};
+        renderCommand.vertexBuffer = &mQuadMesh.GetVertexBuffer();
+        renderCommand.indexBuffer = &mQuadMesh.GetIndexBuffer();
+        renderCommand.descriptorCount = 2;
+        renderCommand.descriptors[0] = &TextureManager::GetDescriptor();
+        renderCommand.descriptors[1] = &Renderer::GetBufferDescriptor();
+        renderCommand.pipeline = &mQuadPipeline;
+        renderCommand.indexCount = mQuadMesh.GetIndexBuffer().capacity / sizeof(uint32_t);
+
+        renderCommand.pipelineSettings.cullMode = CullMode::None;
+        renderCommand.pipelineSettings.enableDepthTest = false;
+        renderCommand.pipelineSettings.enableDepthWrite = false;
+
+        renderCommand.instanceBuffer = &mQuadInstanceBuffer;
+        renderCommand.instanceCount = mQuadInstanceData.size();
+
+        Renderer::Submit(renderCommand);
+
+        mQuadInstanceData.clear();
+    }
 }
 void ShapeRenderer::InitializeCircleObjects()
 {
-    mCircleShader = ShaderManager2::Load("Shaders/circle.vert.spv", "Shaders/circle.frag.spv", "", "", false);
-    const Shader &shader = ShaderManager2::Get(mCircleShader);
+    mCircleShader = ShaderManager::Load("Shaders/circle.vert.spv", "Shaders/circle.frag.spv", "", "", false);
+    const Shader &shader = ShaderManager::Get(mCircleShader);
 
     GraphicsPipeline pipeline;
     pipeline.SetVertexShader(shader.vertex);
@@ -130,8 +155,8 @@ void ShapeRenderer::InitializeCircleObjects()
     pipeline.AddAttribute(1, 7, ImageFormat::RGBA32, sizeof(glm::vec4) * 2);
     pipeline.AddAttribute(1, 8, ImageFormat::RGBA32, sizeof(glm::vec4) * 3);
     pipeline.AddAttribute(1, 9, ImageFormat::RGBA32, sizeof(glm::vec4) * 4);
-    pipeline.EnableDepthWrite(true);
-    pipeline.EnableDepthTesting(true);
+    pipeline.EnableDepthWrite(false);
+    pipeline.EnableDepthTesting(false);
     pipeline.EnableBlending(true);
     pipeline.SetMultisampleCount(Renderer::GetSampleCount());
     pipeline.AddColorBlendAttachment(true);
@@ -141,8 +166,8 @@ void ShapeRenderer::InitializeCircleObjects()
 
 void ShapeRenderer::InitializeLineObjects()
 {
-    mLineShader = ShaderManager2::Load("Shaders/bezier.vert.spv", "Shaders/bezier.frag.spv", "", "", false);
-    const Shader &shader = ShaderManager2::Get(mLineShader);
+    mLineShader = ShaderManager::Load("Shaders/line.vert.spv", "Shaders/line.frag.spv", "", "", false);
+    const Shader &shader = ShaderManager::Get(mLineShader);
 
     GraphicsPipeline pipeline;
     pipeline.SetVertexShader(shader.vertex);
@@ -162,8 +187,8 @@ void ShapeRenderer::InitializeLineObjects()
     pipeline.AddAttribute(1, 7, ImageFormat::RGBA32, sizeof(glm::vec4) * 2);
     pipeline.AddAttribute(1, 8, ImageFormat::RGBA32, sizeof(glm::vec4) * 3);
     pipeline.AddAttribute(1, 9, ImageFormat::RGBA32, sizeof(glm::vec4) * 4);
-    pipeline.EnableDepthWrite(true);
-    pipeline.EnableDepthTesting(true);
+    pipeline.EnableDepthWrite(false);
+    pipeline.EnableDepthTesting(false);
     pipeline.SetMultisampleCount(Renderer::GetSampleCount());
     pipeline.AddColorBlendAttachment(true);
     pipeline.CreatePipeline(Renderer::GetRenderPass(), 0);
@@ -172,6 +197,33 @@ void ShapeRenderer::InitializeLineObjects()
 
 void ShapeRenderer::InitializeQuadObjects()
 {
+    mQuadShader = ShaderManager::Load("Shaders/quad.vert.spv", "Shaders/quad.frag.spv", "", "", false);
+    const Shader &shader = ShaderManager::Get(mQuadShader);
+
+    GraphicsPipeline pipeline;
+    pipeline.SetVertexShader(shader.vertex);
+    pipeline.SetFragmentShader(shader.fragment);
+    pipeline.AddDescriptors(TextureManager::GetDescriptor());
+    pipeline.AddDescriptors(Renderer::GetBufferDescriptor());
+    pipeline.SetCullMode(CullMode::None);
+    pipeline.AddBinding(0, sizeof(Vertex), InputRate::Vertex);
+    pipeline.AddAttribute(0, 0, ImageFormat::RGB32, offsetof(Vertex, position));
+    pipeline.AddAttribute(0, 1, ImageFormat::RG32, offsetof(Vertex, uv));
+    pipeline.AddAttribute(0, 2, ImageFormat::RGB32, offsetof(Vertex, normal));
+    pipeline.AddAttribute(0, 3, ImageFormat::RGB32, offsetof(Vertex, tangent));
+    pipeline.AddAttribute(0, 4, ImageFormat::RGB32, offsetof(Vertex, bitangent));
+    pipeline.AddBinding(1, sizeof(QuadInstanceData), InputRate::Instance);
+    pipeline.AddAttribute(1, 5, ImageFormat::RGBA32, sizeof(glm::vec4) * 0);
+    pipeline.AddAttribute(1, 6, ImageFormat::RGBA32, sizeof(glm::vec4) * 1);
+    pipeline.AddAttribute(1, 7, ImageFormat::RGBA32, sizeof(glm::vec4) * 2);
+    pipeline.AddAttribute(1, 8, ImageFormat::RGBA32, sizeof(glm::vec4) * 3);
+    pipeline.AddAttribute(1, 9, ImageFormat::RGBA32, sizeof(glm::vec4) * 4);
+    pipeline.EnableDepthWrite(false);
+    pipeline.EnableDepthTesting(false);
+    pipeline.SetMultisampleCount(Renderer::GetSampleCount());
+    pipeline.AddColorBlendAttachment(true);
+    pipeline.CreatePipeline(Renderer::GetRenderPass(), 0);
+    mQuadPipeline = pipeline;
 }
 
 Transform ShapeRenderer::CircleToTransform(const Circle2D &circle)

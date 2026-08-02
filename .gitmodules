@@ -1,3 +1,6 @@
 [submodule "Vendor/freetype"]
 	path = Vendor/freetype
 	url = https://github.com/freetype/freetype.git
+[submodule "core-engine"]
+	path = core-engine
+	url = https://github.com/UNKNOWN2912/core-engine

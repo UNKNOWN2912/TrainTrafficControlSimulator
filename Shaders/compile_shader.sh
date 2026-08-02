@@ -12,15 +12,19 @@ fragmentFile="$1.frag"
 geometryFile="$1.geom"
 computeFile="$1.comp"
 
+args=
+
+compiler=glslc
+
 if [[ -f "$vertexFile" ]]; then
-    glslc "$1.vert" -o "$1.vert.spv"
+    $compiler $args "$1.vert" -o "$1.vert.spv"
 fi
 if [[ -f "$fragmentFile" ]]; then
-    glslc "$1.frag" -o "$1.frag.spv"
+    $compiler $args "$1.frag" -o "$1.frag.spv"
 fi
 if [[ -f "$geometryFile" ]]; then
-    glslc "$1.geom" -o "$1.geom.spv"
+    $compiler $args "$1.geom" -o "$1.geom.spv"
 fi
 if [[ -f "$computeFile" ]]; then
-    glslc "$1.comp" -o "$1.comp.spv"
+    $compiler $args "$1.comp" -o "$1.comp.spv"
 fi
